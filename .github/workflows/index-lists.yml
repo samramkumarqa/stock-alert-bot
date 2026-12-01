@@ -1,0 +1,35 @@
+name: Fetch NSE index lists
+
+on:
+  push:
+    branches: [rule-comparison]
+    paths: [.github/workflows/index-lists.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download constituents
+        run: |
+          mkdir -p analysis/indices
+          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36'
+          for f in ind_nifty100list ind_niftymidcap150list ind_niftysmallcap250list ind_nifty500list; do
+            for base in https://archives.nseindia.com/content/indices https://www.niftyindices.com/IndexConstituent; do
+              if curl -sSfL -A "$UA" -o analysis/indices/$f.csv "$base/$f.csv" && grep -q Symbol analysis/indices/$f.csv; then
+                echo "$f: $(($(wc -l < analysis/indices/$f.csv) - 1)) stocks from $base"; break
+              fi
+              rm -f analysis/indices/$f.csv
+            done
+          done
+          ls -la analysis/indices
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add analysis/indices
+          git commit -m "NSE index constituents $(TZ=Asia/Kolkata date +%F)" && git push
