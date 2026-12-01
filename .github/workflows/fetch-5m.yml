@@ -1,0 +1,31 @@
+name: Fetch 60 days of 5-minute bars
+
+on:
+  push:
+    branches: [rule-comparison]
+    paths: [analysis/fetch_5m.py, .github/workflows/fetch-5m.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r scripts/requirements.txt pytest
+      - name: Unit tests
+        run: cd analysis && python -m pytest -q test_fetch_5m.py
+      - name: Fetch
+        run: python analysis/fetch_5m.py --universe analysis/indices/ind_nifty500list.csv --out analysis/out5
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -f analysis/out5/features_5m.csv
+          git commit -m "5-minute features $(TZ=Asia/Kolkata date +%F)" && git push
