@@ -18,7 +18,7 @@ jobs:
         run: |
           mkdir -p analysis/indices
           UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36'
-          for f in ind_nifty100list ind_niftymidcap150list ind_niftysmallcap250list ind_nifty500list; do
+          for f in ind_nifty50list ind_nifty100list ind_niftymidcap150list ind_niftysmallcap250list ind_nifty500list; do
             for base in https://archives.nseindia.com/content/indices https://www.niftyindices.com/IndexConstituent; do
               if curl -sSfL -A "$UA" -o analysis/indices/$f.csv "$base/$f.csv" && grep -q Symbol analysis/indices/$f.csv; then
                 echo "$f: $(($(wc -l < analysis/indices/$f.csv) - 1)) stocks from $base"; break
