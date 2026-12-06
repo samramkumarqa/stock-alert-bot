@@ -3,7 +3,7 @@
   buy -> sell when price reaches buy + STEP -> wait until price falls STEP below its highest point since the sale
   -> buy again -> repeat.  No stop-loss.
 Daily bars: a sell fills at the target (or at the open if the day opens above it); a re-buy fills at
-peak - STEP (or at the open if it opens below). Peak = highest high since the sale, up to the previous day.
+peak - STEP (or at the open if it opens below). Peak = highest price reached since the sale (incl. the sale day's high), up to the previous day.
 STEP is either fixed rupees (step_rs) or a percentage of the reference price (step_pct).
 
 Costs (delivery, Zerodha-style): brokerage 0, STT 0.1% on buy and sell, stamp 0.015% on buy,
@@ -62,7 +62,7 @@ def run(df: pd.DataFrame, capital: float, step_rs: float | None = None, step_pct
                 proceeds = qty * px
                 cash += proceeds - (sell_cost(proceeds) if costs else 0)
                 r.trades.append({"buy_date": r.open_since, "buy": buy, "sell_date": d.date, "sell": px, "qty": qty})
-                holding, peak, qty = False, px, 0
+                holding, peak, qty = False, max(px, d.High), 0   # highest price reached, incl. the rest of the sale day
                 peak_ready = False           # start tracking from the next day
         else:
             if peak_ready:

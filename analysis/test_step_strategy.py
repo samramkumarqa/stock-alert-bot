@@ -47,3 +47,15 @@ def test_percentage_step():
     df = days([(100, 100, 100, 100), (100, 112.5, 100, 112)])   # +12.35% target = 112.35
     r = run(df, capital=1000, step_pct=0.1235, costs=False)
     assert r.trades[0]["sell"] == pytest.approx(112.35)
+
+
+def test_rebuy_level_follows_highest_price_after_sale():
+    df = days([
+        (100, 100, 100, 100),   # buy 100
+        (110, 125, 109, 124),   # sell at 120; same day high 125 -> peak 125
+        (124, 140, 123, 138),   # peak 140 -> re-buy level 120
+        (138, 139, 121, 122),   # low 121 > 120: no buy
+        (122, 123, 119, 120),   # low 119 <= 120 -> buy at 120
+    ])
+    r = run(df, capital=1000, step_rs=20, costs=False)
+    assert r.holding and r.open_buy == 120
